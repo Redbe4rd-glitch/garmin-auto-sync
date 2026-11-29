@@ -498,7 +498,10 @@ Main Set 4x
                         <p class="text-xs text-slate-400 mt-0.5">Kombinationspass delas automatiskt upp i separata pass med rätt sportprofil (Run, Elliptical, Ride). Genomförda pass markeras i grönt.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="generateAiWeeklySchedule()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white rounded-xl flex items-center gap-1.5 transition shadow">
+                        <button onclick="applyCoachGenieSchedule()" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white rounded-xl flex items-center gap-1.5 transition shadow" title="Tillämpa Coach Genies skadeförebyggande veckoupplägg (max 1-2 lugna FatMax-löppass vid hög ACWR/hälsenekänning + 2 styrkepass)">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Coach Genie-schema
+                        </button>
+                        <button onclick="appState.useCoachGenieMode = false; generateAiWeeklySchedule()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white rounded-xl flex items-center gap-1.5 transition shadow">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generera
                         </button>
                         <button onclick="rerollWeeklySchedule()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 rounded-xl flex items-center gap-1.5 transition">
@@ -2569,8 +2572,10 @@ Main Set 4x
         function evaluateTrainingReadiness(analysis, maxPain, isRedLight) {
             const calfTrend = getRecentCalfPainTrend();
             const acwr = Number(appState.latestAcwr || 0);
+            const calfVal = Number(calfTrend?.todayVal ?? maxPain ?? 0);
             const notesLower = String(document.getElementById('inputWellnessNotes')?.value || '').toLowerCase();
             const hasBackOrHipStiffness = notesLower.includes('ländrygg') || notesLower.includes('rygg') || notesLower.includes('höft');
+            const highAcwrOrAchillesFlag = acwr >= 1.35 || calfVal > 0 || Boolean(calfTrend?.isRising);
         
             // 1. RÖTT LJUS / PAUS AV LÖPNING: smärta/känning >= 4, oroväckande stigande trend (>= 2), eller röd biometri
             if (isRedLight || maxPain >= 4 || calfTrend.isConcerningRise) {
@@ -2580,37 +2585,195 @@ Main Set 4x
                     maxRunsPerWeek: 0,
                     maxRunMinutes: 0,
                     prioritizeMobility: true,
+                    highAcwrOrAchillesFlag,
                     calfTrend
                 };
             }
         
-            // 2. FÖRSIKTIG LÖPNING: känning 2–3 (ej stigande trend)
+            // 2. FÖRSIKTIG LÖPNING: känning 2–3 (ej stigande trend) -> max 1-2 korta FatMax-pass (20-25m)
             if (maxPain >= 2) {
                 return {
                     mode: 'CAUTIOUS_RETURN',
                     allowRunning: true,
                     maxRunsPerWeek: 2,
-                    maxRunMinutes: acwr > 1.35 ? 25 : 30,
+                    maxRunMinutes: acwr >= 1.35 ? 20 : 25,
                     prioritizeMobility: true,
+                    highAcwrOrAchillesFlag: true,
                     calfTrend
                 };
             }
         
-            // 3. ÅTERKOMST / LÅG KÄNNING (0–1): tillåt 2–3 korta FatMax-pass + alternativ kondition & styrka
-            const needsVolumeBrake = analysis.isReturnToRun || acwr > 1.35 || Boolean(analysis.biomechWarning);
+            // 3. HÖG ACWR (>= 1.35) ELLER HÄLSENEKÄNNING (1/10) ELLER ÅTERKOMST: max 2 korta FatMax-pass (20-25m) + 2 styrkepass + alt. kondition
+            const needsVolumeBrake = analysis.isReturnToRun || acwr >= 1.35 || calfVal > 0 || Boolean(analysis.biomechWarning);
             return {
                 mode: needsVolumeBrake ? 'RETURN_WITH_BRAKE' : 'BALANCED_PROGRESSION',
                 allowRunning: true,
-                maxRunsPerWeek: needsVolumeBrake ? 3 : 3,
-                maxRunMinutes: needsVolumeBrake ? 30 : 50,
-                prioritizeMobility: hasBackOrHipStiffness || analysis.isReturnToRun,
+                maxRunsPerWeek: needsVolumeBrake ? 2 : 3,
+                maxRunMinutes: needsVolumeBrake ? 25 : 50,
+                prioritizeMobility: hasBackOrHipStiffness || analysis.isReturnToRun || calfVal > 0,
+                highAcwrOrAchillesFlag: needsVolumeBrake,
                 calfTrend
             };
+        }
+
+        function buildCoachGenieDayCard(dayIndex, readiness, weekNum, weekOffset, seed, usedTitles) {
+            const rot = weekNum + weekOffset + seed;
+            const hasTag = (w, tag) => (w.name || '').toLowerCase().includes(tag.toLowerCase());
+            const hasWord = (w, words) => words.some(word => (w.name || '').toLowerCase().includes(word));
+            const isRun = (w) => detectSportType(w.name || '', w.description || '', w.sport_type || w.type) === 'Run';
+            const isShortFatMaxRun = (w) => {
+                if (!isRun(w)) return false;
+                const mins = estimateWorkoutMinutes(w);
+                const lower = (w.name || '').toLowerCase();
+                const isHard = lower.includes('tröskel') || lower.includes('troskel') || lower.includes('vo2') || lower.includes('intervall') || lower.includes('tusing') || lower.includes('långpass') || lower.includes('langpass');
+                return !isHard && mins <= 30;
+            };
+
+            // Måndag: Styrka 1 (säte, höft, bål) + skonsam alt. kondition
+            if (dayIndex === 0) {
+                const str1 = pickLibraryWorkout(
+                    w => hasTag(w, '[Rehab]') && hasWord(w, ['styrka', 'säte', 'sate', 'höft', 'hoft', 'core', 'rorlighet', 'rörlighet']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot,
+                    usedTitles
+                );
+                if (str1) return buildDayCardFromWorkout(str1, '[Coach Genie · Styrka 1]');
+                return {
+                    title: '[Rehab] Styrka Höft, Säte & Bål + Alt. kondition 30m',
+                    sportType: 'WeightTraining',
+                    tag: '[Coach Genie · Styrka 1]',
+                    tagClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+                    desc: '- 10m Lugn cykel/rodd Z1-Z2 (<=124 bpm)
+- 20m Höft, säte, bål & skonsam soleus (0/10 smärta)',
+                    isRest: false
+                };
+            }
+
+            // Tisdag: Kort lugn FatMax-löpning (20-25m, villkorat av 0/10 morgonhälsena) annars alt. kondition
+            if (dayIndex === 1) {
+                if (readiness.allowRunning) {
+                    const run1 = pickLibraryWorkout(
+                        w => isShortFatMaxRun(w) && hasTag(w, '[FatMax]'),
+                        w => isShortFatMaxRun(w),
+                        rot,
+                        usedTitles
+                    );
+                    if (run1) return buildDayCardFromWorkout(run1, '[Coach Genie · FatMax ≤25m]');
+                    return {
+                        title: '[FatMax] Lugnt Distanspass 20m (om morgonhälsena 0/10)',
+                        sportType: 'Run',
+                        tag: '[Coach Genie · FatMax 20m]',
+                        tagClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
+                        desc: '- 5m Lugn start Z1-Z2
+- 12m FatMax Z2 (<=124 bpm, mjukt steg)
+- 3m Nedvarvning Z1',
+                        isRest: false
+                    };
+                }
+                const altTue = pickLibraryWorkout(
+                    w => (hasTag(w, '[Rehab]') || hasTag(w, '[FatMax]')) && hasWord(w, ['cykel', 'crosstrainer', 'rodd']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot,
+                    usedTitles
+                );
+                return buildDayCardFromWorkout(altTue, '[Coach Genie · Alt. kondition]');
+            }
+
+            // Onsdag: Rörlighet / lugn återhämtning utan hård stretch på hälsenan
+            if (dayIndex === 2) {
+                const mob = pickLibraryWorkout(
+                    w => hasTag(w, '[Rehab]') && hasWord(w, ['rorlighet', 'rörlighet', 'yoga', 'promenad', 'vila']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot + 1,
+                    usedTitles
+                );
+                return buildDayCardFromWorkout(mob, '[Coach Genie · Rörlighet]', 'bg-purple-500/10 text-purple-400 border border-purple-500/20');
+            }
+
+            // Torsdag: Alt. kondition + Styrka 2 (säte, höft, vad/soleus om 0/10)
+            if (dayIndex === 3) {
+                const str2 = pickLibraryWorkout(
+                    w => hasTag(w, '[Rehab]') && hasWord(w, ['tahav', 'tåhäv', 'vad', 'styrka', 'säte', 'sate']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot + 2,
+                    usedTitles
+                );
+                if (str2) return buildDayCardFromWorkout(str2, '[Coach Genie · Styrka 2]');
+                return {
+                    title: '[Rehab] Alt. kondition 35m + Styrka Säte, Höft & Vad/Soleus',
+                    sportType: 'WeightTraining',
+                    tag: '[Coach Genie · Styrka 2]',
+                    tagClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+                    desc: '- 20m Lugn cykel/CT Z2 (<=124 bpm)
+- 15m Säte, höft & kontrollerad soleus/vad (endast vid 0/10)',
+                    isRest: false
+                };
+            }
+
+            // Fredag: Lätt återhämtning / promenad / vila
+            if (dayIndex === 4) {
+                const fri = pickLibraryWorkout(
+                    w => hasTag(w, '[Rehab]') && hasWord(w, ['promenad', 'vila', 'yoga', 'rorlighet', 'rörlighet']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot + 3,
+                    usedTitles
+                );
+                return buildDayCardFromWorkout(fri, '[Coach Genie · Återhämtning]', 'bg-slate-700 text-slate-300');
+            }
+
+            // Lördag: Andra korta lugna FatMax-passet (max 25m, villkorat av stabil hälsena) eller alt. kondition
+            if (dayIndex === 5) {
+                if (readiness.allowRunning && readiness.maxRunsPerWeek >= 2) {
+                    const run2 = pickLibraryWorkout(
+                        w => isShortFatMaxRun(w) && hasTag(w, '[FatMax]'),
+                        w => isShortFatMaxRun(w),
+                        rot + 4,
+                        usedTitles
+                    );
+                    if (run2) return buildDayCardFromWorkout(run2, '[Coach Genie · FatMax 2]');
+                    return {
+                        title: '[FatMax] Lugnt Distanspass 25m (om stabilt efter tisdag)',
+                        sportType: 'Run',
+                        tag: '[Coach Genie · FatMax 25m]',
+                        tagClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
+                        desc: '- 5m Lugn start Z1-Z2
+- 15m FatMax Z2 (<=124 bpm)
+- 5m Nedvarvning Z1',
+                        isRest: false
+                    };
+                }
+                const altSat = pickLibraryWorkout(
+                    w => (hasTag(w, '[Rehab]') || hasTag(w, '[FatMax]')) && hasWord(w, ['cykel', 'crosstrainer', 'rodd', 'promenad']),
+                    w => hasTag(w, '[Rehab]'),
+                    rot + 4,
+                    usedTitles
+                );
+                return buildDayCardFromWorkout(altSat, '[Coach Genie · Alt. kondition]');
+            }
+
+            // Söndag: Veckoutvärdering & skonsam rörlighet/vadkoll
+            return {
+                title: '[Rehab] Veckoutvärdering & Lätt Rörlighet 20m',
+                sportType: 'WeightTraining',
+                tag: '[Coach Genie · Utvärdering]',
+                tagClass: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
+                desc: '- 20m Lätt rörlighet & egenvård
+- Stäm av morgonhälsena och planera nästa vecka',
+                isRest: false
+            };
+        }
+
+        async function applyCoachGenieSchedule() {
+            appState.useCoachGenieMode = true;
+            await generateAiWeeklySchedule();
         }
 
         
         function getSmartDaySuggestion(dayIndex, analysis, maxPain, canTestRun, isRedLight, weekNum, weekOffset, seed, usedTitles, weekState = {}) {
             const readiness = evaluateTrainingReadiness(analysis, maxPain, isRedLight);
+            if (appState.useCoachGenieMode || readiness.highAcwrOrAchillesFlag) {
+                return buildCoachGenieDayCard(dayIndex, readiness, weekNum, weekOffset, seed, usedTitles);
+            }
             const rot = weekNum + weekOffset + seed;
             const usedLongRun = Boolean(weekState && weekState.usedLongRun);
         
