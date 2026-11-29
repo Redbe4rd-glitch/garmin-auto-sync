@@ -2643,8 +2643,7 @@ Main Set 4x
                     sportType: 'WeightTraining',
                     tag: '[Coach Genie · Styrka 1]',
                     tagClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-                    desc: '- 10m Lugn cykel/rodd Z1-Z2 (<=124 bpm)
-- 20m Höft, säte, bål & skonsam soleus (0/10 smärta)',
+                    desc: '- 10m Lugn cykel/rodd Z1-Z2 (<=124 bpm)\n- 20m Höft, säte, bål & skonsam soleus (0/10 smärta)',
                     isRest: false
                 };
             }
@@ -2664,9 +2663,7 @@ Main Set 4x
                         sportType: 'Run',
                         tag: '[Coach Genie · FatMax 20m]',
                         tagClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
-                        desc: '- 5m Lugn start Z1-Z2
-- 12m FatMax Z2 (<=124 bpm, mjukt steg)
-- 3m Nedvarvning Z1',
+                        desc: '- 5m Lugn start Z1-Z2\n- 12m FatMax Z2 (<=124 bpm, mjukt steg)\n- 3m Nedvarvning Z1',
                         isRest: false
                     };
                 }
@@ -2704,8 +2701,7 @@ Main Set 4x
                     sportType: 'WeightTraining',
                     tag: '[Coach Genie · Styrka 2]',
                     tagClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-                    desc: '- 20m Lugn cykel/CT Z2 (<=124 bpm)
-- 15m Säte, höft & kontrollerad soleus/vad (endast vid 0/10)',
+                    desc: '- 20m Lugn cykel/CT Z2 (<=124 bpm)\n- 15m Säte, höft & kontrollerad soleus/vad (endast vid 0/10)',
                     isRest: false
                 };
             }
@@ -2736,9 +2732,7 @@ Main Set 4x
                         sportType: 'Run',
                         tag: '[Coach Genie · FatMax 25m]',
                         tagClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
-                        desc: '- 5m Lugn start Z1-Z2
-- 15m FatMax Z2 (<=124 bpm)
-- 5m Nedvarvning Z1',
+                        desc: '- 5m Lugn start Z1-Z2\n- 15m FatMax Z2 (<=124 bpm)\n- 5m Nedvarvning Z1',
                         isRest: false
                     };
                 }
@@ -2757,8 +2751,7 @@ Main Set 4x
                 sportType: 'WeightTraining',
                 tag: '[Coach Genie · Utvärdering]',
                 tagClass: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
-                desc: '- 20m Lätt rörlighet & egenvård
-- Stäm av morgonhälsena och planera nästa vecka',
+                desc: '- 20m Lätt rörlighet & egenvård\n- Stäm av morgonhälsena och planera nästa vecka',
                 isRest: false
             };
         }
@@ -5177,6 +5170,25 @@ async function saveActivityNotesToIntervals() {
             appState.activeEditingWorkoutId = null;
         }
         
+        
+        async function updateExistingWorkout() {
+            const workoutId = appState.activeEditingWorkoutId;
+            if (!workoutId) {
+                alert('Klicka först på penna-ikonen (Redigera) på ett pass i listan för att välja vilket befintligt pass som ska uppdateras.');
+                return;
+            }
+            const nameInput = document.getElementById('libCreateName');
+            const sportSelect = document.getElementById('libCreateSport');
+            const descInput = document.getElementById('libCreateDesc');
+            const editName = document.getElementById('modalEditName');
+            const editSport = document.getElementById('modalEditSport');
+            const editDesc = document.getElementById('modalEditDesc');
+            if (editName && nameInput?.value.trim()) editName.value = nameInput.value.trim();
+            if (editSport && sportSelect?.value) editSport.value = sportSelect.value;
+            if (editDesc && descInput?.value.trim()) editDesc.value = descInput.value.trim();
+            return saveModalUpdateExisting();
+        }
+
         async function saveModalUpdateExisting() {
             const workoutId = appState.activeEditingWorkoutId;
             if (!workoutId) return;
