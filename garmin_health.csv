@@ -1,5 +1,6 @@
 date,restingHeartRate,hrvStatus,hrvWeeklyAvg,sleepScore,sleepTimeSeconds,deepSleepSeconds,bodyBattery,rpe,painLocation,painLevel
-2026-11-29,45,,,,,,14,,,
+2026-11-30,38,BALANCED,54,72,22620,6840,67,,,
+2026-11-29,39,UNBALANCED,52,81,29280,5220,14,,,
 2026-11-28,40,LOW,48,68,21720,4620,12,,,
 2026-11-27,40,LOW,48,75,24900,5520,9,,,
 2026-11-26,39,LOW,47,79,25260,4200,8,,,
