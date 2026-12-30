@@ -572,6 +572,72 @@ Main Set 4x
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="complianceGrid">
                     </div>
                 </div> 
+                <!-- RUTA: KÄNNING PER PASS -->
+                <div id="activityFeelingCard" class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400"></i> Känning efter passet
+                        </span>
+                        <span class="text-[10px] text-slate-500">Sparas på passet i Intervals.icu</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Vad / Hälsena</span>
+                                <span class="text-rose-400 font-bold" id="valActivityCalf">0 / 10</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="0" id="inputActivityCalf" oninput="updateActivityFeelingDisplay()" class="w-full accent-rose-500">
+                        </div>
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Knä / ITB</span>
+                                <span class="text-amber-400 font-bold" id="valActivityKnee">0 / 10</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="0" id="inputActivityKnee" oninput="updateActivityFeelingDisplay()" class="w-full accent-amber-500">
+                        </div>
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Höft / Säte</span>
+                                <span class="text-sky-400 font-bold" id="valActivityHip">0 / 10</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="0" id="inputActivityHip" oninput="updateActivityFeelingDisplay()" class="w-full accent-sky-500">
+                        </div>
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Fot / Benhinna</span>
+                                <span class="text-purple-400 font-bold" id="valActivityFoot">0 / 10</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="0" id="inputActivityFoot" oninput="updateActivityFeelingDisplay()" class="w-full accent-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Ansträngning (RPE 1-10)</span>
+                                <span class="text-amber-400 font-bold" id="valActivityRpe">5 / 10</span>
+                            </div>
+                            <input type="range" min="1" max="10" value="5" id="inputActivityRpe" oninput="updateActivityFeelingDisplay()" class="w-full accent-amber-500">
+                        </div>
+                        <div class="space-y-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between font-semibold">
+                                <span class="text-slate-300">Känsla (1-5)</span>
+                                <span class="text-emerald-400 font-bold" id="valActivityFeel">3 / 5</span>
+                            </div>
+                            <input type="range" min="1" max="5" value="3" id="inputActivityFeel" oninput="updateActivityFeelingDisplay()" class="w-full accent-emerald-500">
+                        </div>
+                    </div>
+
+                    <textarea id="inputActivityFeelingNotes" rows="2" maxlength="1000" placeholder="Beskriv hur kroppen kände sig under eller efter passet..." class="w-full bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500"></textarea>
+                    <div class="flex items-center justify-between gap-3">
+                        <div id="activityFeelingStatus" class="text-[11px] text-slate-400"></div>
+                        <button type="button" onclick="saveActivityFeelingToIntervals()" id="saveActivityFeelingBtn" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold rounded-lg flex items-center gap-1 transition shadow shrink-0">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i> Spara känning
+                        </button>
+                    </div>
+                </div>
+
                                 <!-- RUTA: ANTECKNINGAR / COACH GENIE-SAMMANFATTNING PÅ PASSET -->
                 <div id="activityNotesCard" class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4119,7 +4185,8 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
             const paceStr = formatPace(act.average_speed);
             const hrStr = act.average_heartrate ? `${Math.round(act.average_heartrate)} bpm (max ${act.max_heartrate || '-'})` : 'ingen pulsdata';
             const loadStr = act.icu_training_load ? `Träningsbelastning: ${Math.round(act.icu_training_load)}` : '';
-            const descNote = act.description ? `<br><span class="text-slate-400 italic mt-1 block">"${act.description}"</span>` : '';
+            const cleanDescription = typeof stripActivityFeelingMarker === 'function' ? stripActivityFeelingMarker(act.description || '') : (act.description || '');
+            const descNote = cleanDescription ? `<br><span class="text-slate-400 italic mt-1 block">"${cleanDescription}"</span>` : '';
 
             document.getElementById('detailSummaryBox').innerHTML = `
                 Ett pass på <strong>${distStr}</strong> under <strong>${durStr}</strong> med ett snittempo på <strong>${paceStr}</strong> och en medelpuls på <strong>${hrStr}</strong>. ${loadStr}
@@ -4190,10 +4257,134 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
     const statusEl = document.getElementById('activityNotesStatus');
     if (!textarea) return;
 
-    textarea.value = (act && typeof act.description === 'string') ? act.description : '';
+    const description = (act && typeof act.description === 'string') ? act.description : '';
+    textarea.value = stripActivityFeelingMarker(description);
+    populateActivityFeelingEditor(description, act);
     if (statusEl) {
         statusEl.textContent = '';
         statusEl.classList.add('hidden');
+    }
+}
+
+function stripActivityFeelingMarker(description) {
+    return String(description || '')
+        .replace(/\n*\[Passkänning\][\s\S]*$/, '')
+        .trim();
+}
+
+function parseActivityFeeling(description) {
+    const text = String(description || '');
+    const match = text.match(/\[Passkänning\]\s*Vad\/Hälsena:\s*(\d+)\/10,\s*Knä\/ITB:\s*(\d+)\/10,\s*Höft\/Säte:\s*(\d+)\/10,\s*Fot\/Benhinna:\s*(\d+)\/10,\s*RPE:\s*(\d+)\/10,\s*Känsla:\s*(\d+)\/5\.?\s*(.*)$/s);
+    if (!match) return null;
+    return {
+        calf: Number(match[1]),
+        knee: Number(match[2]),
+        hip: Number(match[3]),
+        foot: Number(match[4]),
+        rpe: Number(match[5]),
+        feel: Number(match[6]),
+        notes: match[7].trim()
+    };
+}
+
+function populateActivityFeelingEditor(description, act) {
+    const parsed = parseActivityFeeling(description);
+    document.getElementById('inputActivityCalf').value = parsed ? parsed.calf : 0;
+    document.getElementById('inputActivityKnee').value = parsed ? parsed.knee : 0;
+    document.getElementById('inputActivityHip').value = parsed ? parsed.hip : 0;
+    document.getElementById('inputActivityFoot').value = parsed ? parsed.foot : 0;
+    document.getElementById('inputActivityRpe').value = parsed ? parsed.rpe : (act?.icu_rpe || act?.perceived_exertion || 5);
+    document.getElementById('inputActivityFeel').value = parsed ? parsed.feel : (act?.feel || 3);
+    document.getElementById('inputActivityFeelingNotes').value = parsed ? parsed.notes : '';
+    updateActivityFeelingDisplay();
+}
+
+function updateActivityFeelingDisplay() {
+    document.getElementById('valActivityCalf').textContent = `${document.getElementById('inputActivityCalf').value} / 10`;
+    document.getElementById('valActivityKnee').textContent = `${document.getElementById('inputActivityKnee').value} / 10`;
+    document.getElementById('valActivityHip').textContent = `${document.getElementById('inputActivityHip').value} / 10`;
+    document.getElementById('valActivityFoot').textContent = `${document.getElementById('inputActivityFoot').value} / 10`;
+    document.getElementById('valActivityRpe').textContent = `${document.getElementById('inputActivityRpe').value} / 10`;
+    document.getElementById('valActivityFeel').textContent = `${document.getElementById('inputActivityFeel').value} / 5`;
+}
+
+function buildActivityFeelingMarker() {
+    const calf = document.getElementById('inputActivityCalf').value;
+    const knee = document.getElementById('inputActivityKnee').value;
+    const hip = document.getElementById('inputActivityHip').value;
+    const foot = document.getElementById('inputActivityFoot').value;
+    const rpe = document.getElementById('inputActivityRpe').value;
+    const feel = document.getElementById('inputActivityFeel').value;
+    const notes = document.getElementById('inputActivityFeelingNotes').value.trim();
+    return `[Passkänning] Vad/Hälsena: ${calf}/10, Knä/ITB: ${knee}/10, Höft/Säte: ${hip}/10, Fot/Benhinna: ${foot}/10, RPE: ${rpe}/10, Känsla: ${feel}/5. ${notes}`.trim();
+}
+
+async function saveActivityFeelingToIntervals() {
+    const activityId = appState.currentDetailActivityId;
+    const statusEl = document.getElementById('activityFeelingStatus');
+    const btn = document.getElementById('saveActivityFeelingBtn');
+    const apiKey = appState.apiKey || localStorage.getItem('icu_api_key');
+    if (!activityId) return;
+    if (!apiKey) {
+        openSettingsModal();
+        return;
+    }
+
+    const notesTextarea = document.getElementById('activityNotesTextarea');
+    const cleanDescription = stripActivityFeelingMarker(notesTextarea ? notesTextarea.value : '');
+    const marker = buildActivityFeelingMarker();
+    const newDescription = cleanDescription ? `${cleanDescription}\n\n${marker}` : marker;
+    const authHeader = 'Basic ' + btoa('API_KEY:' + apiKey);
+    const feel = Number(document.getElementById('inputActivityFeel').value);
+    const rpe = Number(document.getElementById('inputActivityRpe').value);
+
+    if (btn) btn.disabled = true;
+    if (statusEl) {
+        statusEl.textContent = 'Sparar känning till Intervals.icu...';
+        statusEl.className = 'text-[11px] text-slate-400';
+    }
+
+    try {
+        const res = await fetch(`https://intervals.icu/api/v1/activity/${activityId}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': authHeader,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                description: newDescription,
+                feel: feel,
+                perceived_exertion: rpe
+            })
+        });
+
+        if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+
+        const updatedAct = await res.json();
+        const idx = (appState.activities || []).findIndex(a => String(a.id) === String(activityId));
+        if (idx !== -1) {
+            appState.activities[idx] = { ...appState.activities[idx], ...updatedAct, description: newDescription, feel: feel, perceived_exertion: rpe };
+        }
+        if (notesTextarea) notesTextarea.value = cleanDescription;
+        renderActivityOverviewAndBlocks(
+            idx !== -1 ? appState.activities[idx] : { ...updatedAct, description: newDescription, feel: feel, perceived_exertion: rpe },
+            typeof computeStreamAverages === 'function' ? computeStreamAverages(appState.currentStreams) : {}
+        );
+        if (statusEl) {
+            statusEl.textContent = '✅ Passkänningen har sparats!';
+            statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+        }
+    } catch (err) {
+        console.error('Fel vid sparande av passkänning:', err);
+        if (statusEl) {
+            statusEl.textContent = `Kunde inte spara: ${err.message}`;
+            statusEl.className = 'text-[11px] text-rose-400';
+        }
+    } finally {
+        if (btn) btn.disabled = false;
     }
 }
 
@@ -4256,7 +4447,13 @@ async function saveActivityNotesToIntervals() {
         return;
     }
 
-    const newDescription = textarea.value.trim();
+    const idxBeforeSave = (appState.activities || []).findIndex(a => String(a.id) === String(activityId));
+    const existingDescription = idxBeforeSave !== -1 ? String(appState.activities[idxBeforeSave].description || '') : '';
+    const existingMarkerMatch = existingDescription.match(/\n*\[Passkänning\][\s\S]*$/);
+    const cleanNewDescription = stripActivityFeelingMarker(textarea.value);
+    const newDescription = existingMarkerMatch
+        ? (cleanNewDescription ? `${cleanNewDescription}\n\n${existingMarkerMatch[0].trim()}` : existingMarkerMatch[0].trim())
+        : cleanNewDescription;
     const authHeader = 'Basic ' + btoa('API_KEY:' + apiKey);
 
     if (btn) btn.disabled = true;
