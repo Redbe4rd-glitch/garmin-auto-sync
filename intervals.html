@@ -25,6 +25,75 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        .detail-horizontal-scroll {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x proximity;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #475569 transparent;
+        }
+        .detail-horizontal-scroll::-webkit-scrollbar {
+            height: 7px;
+        }
+        .detail-horizontal-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 9999px;
+        }
+        .detail-chart-card {
+            flex: 0 0 min(420px, calc(100vw - 3rem));
+            scroll-snap-align: start;
+        }
+        .detail-metric-card {
+            flex: 0 0 220px;
+            scroll-snap-align: start;
+        }
+        .detail-header {
+            display: grid;
+            gap: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.85);
+        }
+        .detail-header-main {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 0.75rem;
+        }
+        .detail-header-title {
+            min-width: 0;
+        }
+        #detailTitle {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            font-size: 1.25rem;
+            line-height: 1.25;
+        }
+        .detail-header-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        @media (max-width: 640px) {
+            .detail-header-main {
+                grid-template-columns: auto minmax(0, 1fr);
+            }
+            .detail-coach-button {
+                grid-column: 2;
+                justify-self: start;
+            }
+            #detailTitle {
+                font-size: 1.1rem;
+            }
+            .detail-header-nav {
+                width: 100%;
+            }
+        }
         .drag-over-highlight {
             border-color: #6366f1 !important;
             background-color: rgba(99, 102, 241, 0.15) !important;
@@ -528,36 +597,40 @@ Main Set 4x
         <div id="viewDetail" class="space-y-6 hidden">
             
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
-                    <div class="flex items-center gap-3">
-                        <button onclick="switchTab('dashboard')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl border border-slate-700 flex items-center gap-1.5 transition">
-                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Tillbaka
+                <div class="detail-header">
+                    <div class="detail-header-main">
+                        <button onclick="switchTab('dashboard')" class="w-10 h-10 bg-slate-900 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 flex items-center justify-center transition" title="Tillbaka">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
                         </button>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span id="detailDate" class="text-xs font-mono text-indigo-400">----</span>
+
+                        <div class="detail-header-title">
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span id="detailDate" class="text-[11px] font-mono text-indigo-400">----</span>
                                 <span id="detailTypeBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Run</span>
                                 <span id="detailWorkoutCategoryBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-700 text-slate-300">Passanalys</span>
                             </div>
-                            <h2 id="detailTitle" class="text-xl font-bold text-white mt-0.5">Laddar aktivitet...</h2>
+                            <h2 id="detailTitle" class="font-bold text-white">Laddar aktivitet...</h2>
                         </div>
+
+                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="detail-coach-button px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition whitespace-nowrap">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Efter-passet-check</span>
+                        </button>
                     </div>
-                    <div class="flex items-center gap-2">
+
+                    <div class="detail-header-nav">
                         <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1">
-                            <button onclick="navigateActivityDetail(-1)" id="btnPrevActivity" class="px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-1 transition" title="Föregående pass (äldre)">
+                            <button onclick="navigateActivityDetail(-1)" id="btnPrevActivity" class="px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-1 transition" title="Föregående pass (äldre)">
                                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Föregående
                             </button>
                             <span class="text-slate-700">|</span>
-                            <button onclick="navigateActivityDetail(1)" id="btnNextActivity" class="px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-1 transition" title="Nästa pass (nyare)">
+                            <button onclick="navigateActivityDetail(1)" id="btnNextActivity" class="px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-1 transition" title="Nästa pass (nyare)">
                                 Nästa <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
-                        <div id="detailLoadingBadge" class="text-xs text-amber-400 flex items-center gap-1.5">
-                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Hämtar...
+                        <div id="detailLoadingBadge" class="text-[11px] text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Hämtar...
                         </div>
-                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Efter-passet-check
-                        </button>
                     </div>
                 </div>
 
@@ -663,7 +736,7 @@ Main Set 4x
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i> Block 1: Grundläggande Prestanda & Rymd
                 </h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="block1Grid"></div>
+                <div class="detail-horizontal-scroll gap-3 pb-2" id="block1Grid"></div>
             </div>
 
             <div id="block2Container" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4 transition-all">
@@ -673,29 +746,29 @@ Main Set 4x
                     </h3>
                     <span id="dynamicTargetsHint" class="text-[11px] text-slate-400"></span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="block2Grid"></div>
+                <div class="detail-horizontal-scroll gap-3 pb-2" id="block2Grid"></div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+            <div class="detail-horizontal-scroll gap-4 pb-2" id="detailChartsScroller">
+                <div class="detail-chart-card bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
                         <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i> Puls (bpm) med Aktivitus Trösklar
                     </h3>
                     <div class="h-52 relative"><canvas id="detailHrChart"></canvas></div>
                 </div>
-                <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+                <div class="detail-chart-card bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
                         <i data-lucide="gauge" class="w-4 h-4 text-sky-400"></i> Tempo (min/km)
                     </h3>
                     <div class="h-52 relative"><canvas id="detailPaceChart"></canvas></div>
                 </div>
-                <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+                <div class="detail-chart-card bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
                         <i data-lucide="footprints" class="w-4 h-4 text-amber-400"></i> Markontakttid / GCT (ms) med Mållinje
                     </h3>
                     <div class="h-52 relative"><canvas id="detailGctChart"></canvas></div>
                 </div>
-                <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+                <div class="detail-chart-card bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
                         <i data-lucide="scale" class="w-4 h-4 text-emerald-400"></i> GCT-Balans (% Vänster)
                     </h3>
@@ -829,6 +902,19 @@ Main Set 4x
     </div>
     
     <script>
+        if (window.Chart) {
+            Chart.defaults.interaction = {
+                mode: 'index',
+                intersect: false
+            };
+            Chart.defaults.plugins.tooltip = {
+                ...Chart.defaults.plugins.tooltip,
+                enabled: true,
+                mode: 'index',
+                intersect: false
+            };
+        }
+
         const ACTIVITY_CATEGORIES = {
             run: { key: 'run', label: 'Löpning', hex: '#6366f1', badgeClass: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30', borderClass: 'border-indigo-500/50', dotClass: 'bg-indigo-500' },
             walk: { key: 'walk', label: 'Promenad', hex: '#38bdf8', badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30', borderClass: 'border-sky-500/50', dotClass: 'bg-sky-400' },
@@ -1409,6 +1495,7 @@ Main Set 4x
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     onHover: (event, elements) => {
                         if (event.native && event.native.target) {
                             event.native.target.style.cursor = (isClickable && elements.length > 0) ? 'pointer' : 'default';
@@ -1455,6 +1542,7 @@ Main Set 4x
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'nearest', intersect: false },
                     plugins: { legend: { labels: { color: '#f8fafc', font: { size: 10 } } } }
                 }
             });
@@ -4091,7 +4179,9 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
             const loadingBadge = document.getElementById('detailLoadingBadge');
             loadingBadge.classList.remove('hidden');
 
-            document.getElementById('detailTitle').textContent = 'Laddar pass...';
+            const detailTitle = document.getElementById('detailTitle');
+            detailTitle.textContent = 'Laddar pass...';
+            detailTitle.removeAttribute('title');
             document.getElementById('detailSummaryBox').textContent = 'Hämtar fullständig data från Intervals.icu...';
             document.getElementById('block1Grid').innerHTML = '';
             document.getElementById('block2Grid').innerHTML = '';
@@ -4167,7 +4257,10 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
             const typeBadge = document.getElementById('detailTypeBadge');
             typeBadge.textContent = act.type ? `${cat.label} (${act.type})` : cat.label;
             typeBadge.className = `px-2 py-0.5 text-[10px] font-semibold rounded-full ${cat.badgeClass}`;
-            document.getElementById('detailTitle').textContent = act.name || 'Träningspass';
+            const detailTitle = document.getElementById('detailTitle');
+            const fullTitle = act.name || 'Träningspass';
+            detailTitle.textContent = fullTitle;
+            detailTitle.title = fullTitle;
 
             const targets = getWorkoutTargets(act);
             document.getElementById('detailWorkoutCategoryBadge').textContent = targets.label;
@@ -4236,7 +4329,7 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
                 container.innerHTML = config.map(item => {
                     const textClass = item.customClass || 'text-white';
                     return `
-                        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
+                        <div class="detail-metric-card bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
                             <div class="p-2.5 bg-${item.color}-500/10 text-${item.color}-400 rounded-xl border border-${item.color}-500/20 shrink-0">
                                 <i data-lucide="${item.icon}" class="w-5 h-5"></i>
                             </div>
@@ -4604,6 +4697,7 @@ async function saveActivityNotesToIntervals() {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
                         plugins: { legend: { display: extraDatasets.length > 0 } },
                         scales: {
                             x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
