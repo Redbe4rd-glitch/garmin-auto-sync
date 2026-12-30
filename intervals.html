@@ -69,6 +69,7 @@
             display: -webkit-box;
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
+            line-clamp: 2;
             overflow: hidden;
             font-size: 1.25rem;
             line-height: 1.25;
@@ -114,11 +115,13 @@
         }
         .detail-split-bar-row {
             display: grid;
-            grid-template-columns: 58px minmax(0, 1fr) 52px 52px 58px;
+            grid-template-columns: 9% 60% 10.333% 10.333% 10.334%;
             align-items: center;
-            min-height: 42px;
-            gap: 0.5rem;
+            min-height: 32px;
+            gap: 0;
             border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+            font-size: 0.625rem;
+            line-height: 1.1;
         }
         .detail-split-bar-row:last-child {
             border-bottom: 0;
@@ -127,9 +130,9 @@
             background: rgba(51, 65, 85, 0.12);
         }
         .detail-split-pace-track {
-            height: 30px;
+            height: 22px;
             position: relative;
-            border-radius: 7px;
+            border-radius: 5px;
             background: rgba(51, 65, 85, 0.28);
             overflow: hidden;
         }
@@ -145,26 +148,40 @@
             height: 100%;
             display: flex;
             align-items: center;
-            padding: 0 8px;
+            padding: 0 6px;
             color: white;
-            font-weight: 700;
-            font-size: 0.75rem;
+            font-weight: 600;
+            font-size: 0.625rem;
         }
         .detail-split-metric {
             text-align: right;
-            font-weight: 700;
+            font-weight: 600;
             font-variant-numeric: tabular-nums;
+            font-size: 0.625rem;
         }
         .detail-split-header {
-            min-height: 34px;
+            min-height: 26px;
             color: #94a3b8;
-            font-size: 0.7rem;
+            font-size: 0.625rem;
         }
         .detail-table-table tbody tr:nth-child(even) {
             background: rgba(51, 65, 85, 0.22);
         }
         .detail-table-table tbody tr:hover {
             background: rgba(51, 65, 85, 0.42);
+        }
+        .detail-table-table {
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        .detail-table-table.detail-split-table {
+            min-width: 620px;
+        }
+        .detail-table-table th,
+        .detail-table-table td {
+            padding: 0.55rem 0.35rem;
+            white-space: nowrap;
+            font-size: 0.625rem;
         }
         @media (max-width: 640px) {
             .detail-header-main {
@@ -913,13 +930,13 @@ Main Set 4x
                 </div>
                 <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i data-lucide="scale" class="w-4 h-4 text-emerald-400"></i> GCT-Balans Vä-Hö
+                        <i data-lucide="scale" class="w-4 h-4 text-emerald-400"></i> GCT-Balans (Vä/Hö)
                     </h3>
                     <div class="h-52 relative"><canvas id="detailGctBalChart"></canvas></div>
                 </div>
             </div>
 
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3 detail-table-mobile">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="milestone" class="w-4 h-4 text-indigo-400"></i> Värden per Kilometer (1 km-splits)
                 </h3>
@@ -932,7 +949,7 @@ Main Set 4x
                                 <th class="p-2.5">Puls bpm</th>
                                 <th class="p-2.5">Kadens spm</th>
                                 <th class="p-2.5">GCT ms</th>
-                                <th class="p-2.5">GCT Vä-Hö %</th>
+                                <th class="p-2.5">GCT-Balans Vä/Hö</th>
                             </tr>
                         </thead>
                         <tbody id="kmSplitsTableBody" class="divide-y divide-slate-800 font-mono text-[11px]">
@@ -942,12 +959,12 @@ Main Set 4x
                 </div>
             </div>
 
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3 detail-table-mobile">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i> Alla Splits / Intervaller (Klockans varv & intervallblock)
                 </h3>
                 <div class="overflow-x-auto">
-                    <table class="detail-table-table w-full text-left text-xs text-slate-300">
+                    <table class="detail-table-table detail-split-table w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-900/60 text-slate-400 uppercase text-[10px]">
                             <tr>
                                 <th class="p-2.5"># / Typ</th>
@@ -958,7 +975,7 @@ Main Set 4x
                                 <th class="p-2.5">Max bpm</th>
                                 <th class="p-2.5">Kadens spm</th>
                                 <th class="p-2.5">GCT ms</th>
-                                <th class="p-2.5">GCT Vä-Hö %</th>
+                                <th class="p-2.5">GCT-Balans Vä/Hö</th>
                             </tr>
                         </thead>
                         <tbody id="intervalsSplitsTableBody" class="divide-y divide-slate-800 font-mono text-[11px]">
@@ -4467,11 +4484,7 @@ Passen kopplas nu direkt till rätt sportprofil på din Garmin-klocka!`);
                 { label: 'Ansträngning (RPE)', icon: 'sliders', color: 'amber', value: act.icu_rpe ? act.icu_rpe + ' / 10' : '-' },
                 { label: 'Känsla', icon: 'smile', color: 'emerald', value: act.feel ? act.feel + ' / 5' : '-' },
                 { label: 'GCT (MS)', icon: 'clock', color: 'amber', customClass: gctColor, value: gctVal > 0 ? Math.round(gctVal) + ' ms' : '-' },
-                { label: 'GCT-Balans Vä-Hö', icon: 'scale', color: 'emerald', customClass: balInfo.color, value: (() => {
-                    if (!balVal) return '-';
-                    const leftMinusRight = Math.round((2 * balVal - 100) * 10) / 10;
-                    return `${leftMinusRight > 0 ? '+' : ''}${leftMinusRight} %`;
-                })() }
+                { label: 'GCT-Balans (Vä/Hö)', icon: 'scale', color: 'emerald', customClass: balInfo.color, value: balInfo.text }
             ];
 
             const renderBlockCards = (config, containerId) => {
@@ -4828,7 +4841,7 @@ async function saveActivityNotesToIntervals() {
                     sampledPace.push(paceMin);
                 }
                 if (gctData) sampledGct.push(gctData[i] > 0 ? gctData[i] : null);
-                if (gctBalData) sampledGctBal.push(gctBalData[i] > 0 ? (2 * gctBalData[i] - 100) : null);
+                if (gctBalData) sampledGctBal.push(gctBalData[i] > 0 ? gctBalData[i] : null);
                 targetLineData.push(maxGctTarget);
                 atLineData.push(142);
                 fatmaxLineData.push(124);
@@ -4866,7 +4879,7 @@ async function saveActivityNotesToIntervals() {
             buildLineChart('detailHrChart', 'Puls (bpm)', sampledHr, '#f43f5e', false, true, hrExtra);
             buildLineChart('detailPaceChart', 'Tempo (min/km)', sampledPace, '#38bdf8', true, true);
             buildLineChart('detailGctChart', 'GCT (ms)', sampledGct, '#fbbf24', false, hasGct, gctExtra);
-            buildLineChart('detailGctBalChart', 'GCT Balans Vä-Hö (%)', sampledGctBal, '#10b981', false, hasGctBal);
+            buildLineChart('detailGctBalChart', 'GCT Balans (% Vänster)', sampledGctBal, '#10b981', false, hasGctBal);
         }
 
         function renderKmSplits(streams, act) {
@@ -4930,11 +4943,13 @@ async function saveActivityNotesToIntervals() {
                             cad: cadCount > 0 ? Math.round(cadSum / cadCount) : '-',
                             gctText: avgGct > 0 ? Math.round(avgGct) : '-',
                             gctClass,
-                            balText: (() => {
+                            balPairText: balInfo.text,
+                            balPairColor: balInfo.color,
+                            balDiffText: (() => {
                                 const diff = avgLeft > 0 ? Math.round((2 * avgLeft - 100) * 10) / 10 : null;
                                 return diff === null ? '-' : `${diff > 0 ? '+' : ''}${diff}`;
                             })(),
-                            balColor: avgLeft >= 50 ? 'text-emerald-400' : (avgLeft > 0 ? 'text-sky-400' : 'text-slate-400')
+                            balDiffColor: avgLeft >= 50 ? 'text-emerald-400' : (avgLeft > 0 ? 'text-sky-400' : 'text-slate-400')
                         });
                     }
                     startIdx = i;
@@ -4955,7 +4970,7 @@ async function saveActivityNotesToIntervals() {
                     <td data-label="Puls" class="p-2.5 text-rose-400">${typeof s.hr === 'number' ? s.hr : s.hr}</td>
                     <td data-label="Kadens" class="p-2.5 text-slate-300">${s.cad}</td>
                     <td data-label="GCT" class="p-2.5 ${s.gctClass}">${s.gctText}</td>
-                    <td data-label="GCT-balans" class="p-2.5 ${s.balColor}">${s.balText}</td>
+                    <td data-label="GCT-balans" class="p-2.5 ${s.balPairColor}">${s.balPairText}</td>
                 </tr>
             `).join('');
 
@@ -5001,7 +5016,7 @@ async function saveActivityNotesToIntervals() {
                             </div>
                             <div class="detail-split-metric text-slate-300">${s.cad}</div>
                             <div class="detail-split-metric ${s.gctClass}">${s.gctText}</div>
-                            <div class="detail-split-metric ${s.balColor}">${s.balText}</div>
+                            <div class="detail-split-metric ${s.balDiffColor}">${s.balDiffText}</div>
                         </div>
                     `;
                 }).join('')}
@@ -5037,9 +5052,7 @@ async function saveActivityNotesToIntervals() {
                 const gctText = gctVal > 0 ? Math.round(gctVal) : '-';
                 const gctClass = (typeInfo.isRunning && gctVal > 0) ? getGctColorClass(gctVal, targets.maxGct) : 'text-slate-400';
                 const balRaw = iv.avg_stance_time_balance || iv.stance_time_balance || 0;
-                const leftMinusRight = balRaw > 0 ? Math.round((2 * balRaw - 100) * 10) / 10 : null;
-                const balanceText = leftMinusRight === null ? '-' : `${leftMinusRight > 0 ? '+' : ''}${leftMinusRight}`;
-                const balanceColor = leftMinusRight === null ? 'text-slate-400' : (leftMinusRight > 0 ? 'text-emerald-400' : (leftMinusRight < 0 ? 'text-sky-400' : 'text-amber-300'));
+                const balanceInfo = formatBalancePair(balRaw);
 
                 return `
                     <tr role="row" class="border-b border-slate-800 hover:bg-slate-800/40">
@@ -5051,7 +5064,7 @@ async function saveActivityNotesToIntervals() {
                         <td data-label="Maxpuls" class="p-2.5 text-slate-400">${maxHr}</td>
                         <td data-label="Kadens" class="p-2.5 text-slate-300">${cad}</td>
                         <td data-label="GCT" class="p-2.5 ${gctClass}">${gctText}</td>
-                        <td data-label="GCT Vä-Hö" class="p-2.5 ${balanceColor}">${balanceText}</td>
+                        <td data-label="GCT-Balans" class="p-2.5 ${balanceInfo.color}">${balanceInfo.text}</td>
                     </tr>
                 `;
             }).join('');
