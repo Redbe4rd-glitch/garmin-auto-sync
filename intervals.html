@@ -58,7 +58,7 @@
         }
         .detail-header-main {
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr) auto;
             align-items: start;
             gap: 0.75rem;
         }
@@ -79,13 +79,23 @@
             justify-content: space-between;
             gap: 0.5rem;
         }
+        .detail-header-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.45rem;
+        }
+        .detail-block-scroller {
+            align-items: stretch;
+        }
+        .detail-block-page {
+            flex: 0 0 calc(100% - 0.5rem);
+            scroll-snap-align: start;
+        }
         @media (max-width: 640px) {
             .detail-header-main {
-                grid-template-columns: auto minmax(0, 1fr);
-            }
-            .detail-coach-button {
-                grid-column: 2;
-                justify-self: start;
+                grid-template-columns: minmax(0, 1fr) auto;
             }
             #detailTitle {
                 font-size: 1.1rem;
@@ -599,22 +609,19 @@ Main Set 4x
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4">
                 <div class="detail-header">
                     <div class="detail-header-main">
-                        <button onclick="switchTab('dashboard')" class="w-10 h-10 bg-slate-900 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 flex items-center justify-center transition" title="Tillbaka">
-                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                        </button>
-
                         <div class="detail-header-title">
                             <div class="flex items-center gap-1.5 flex-wrap mb-1">
                                 <span id="detailDate" class="text-[11px] font-mono text-indigo-400">----</span>
+                            </div>
+                            <h2 id="detailTitle" class="font-bold text-white">Laddar aktivitet...</h2>
+                            <div class="detail-header-meta">
                                 <span id="detailTypeBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Run</span>
                                 <span id="detailWorkoutCategoryBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-700 text-slate-300">Passanalys</span>
                             </div>
-                            <h2 id="detailTitle" class="font-bold text-white">Laddar aktivitet...</h2>
                         </div>
 
-                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="detail-coach-button px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition whitespace-nowrap">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            <span>Efter-passet-check</span>
+                        <button onclick="switchTab('dashboard')" class="w-10 h-10 bg-slate-900 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 flex items-center justify-center transition" title="Tillbaka">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
                         </button>
                     </div>
 
@@ -631,6 +638,10 @@ Main Set 4x
                         <div id="detailLoadingBadge" class="text-[11px] text-amber-400 flex items-center gap-1.5">
                             <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Hämtar...
                         </div>
+                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="detail-coach-button px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition whitespace-nowrap">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Efter-passet-check</span>
+                        </button>
                     </div>
                 </div>
 
@@ -732,21 +743,23 @@ Main Set 4x
 
             </div>
 
-            <div id="block1Container" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4 transition-all">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i> Block 1: Grundläggande Prestanda & Rymd
-                </h3>
-                <div class="detail-horizontal-scroll gap-3 pb-2" id="block1Grid"></div>
-            </div>
-
-            <div id="block2Container" class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4 transition-all">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="detail-horizontal-scroll detail-block-scroller gap-4 pb-2" id="detailBlocksScroller">
+                <div id="block1Container" class="detail-block-page bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4 transition-all">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Block 2: Belastning, Fysiologi & Löpdynamik
+                        <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i> Block 1: Grundläggande Prestanda & Rymd
                     </h3>
-                    <span id="dynamicTargetsHint" class="text-[11px] text-slate-400"></span>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="block1Grid"></div>
                 </div>
-                <div class="detail-horizontal-scroll gap-3 pb-2" id="block2Grid"></div>
+
+                <div id="block2Container" class="detail-block-page bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Block 2: Belastning, Fysiologi & Löpdynamik
+                        </h3>
+                        <span id="dynamicTargetsHint" class="text-[11px] text-slate-400"></span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="block2Grid"></div>
+                </div>
             </div>
 
             <div class="detail-horizontal-scroll gap-4 pb-2" id="detailChartsScroller">
@@ -907,6 +920,9 @@ Main Set 4x
                 mode: 'index',
                 intersect: false
             };
+            if (Chart.defaults.plugins && Chart.defaults.plugins.legend) {
+                Chart.defaults.plugins.legend.align = 'start';
+            }
             Chart.defaults.plugins.tooltip = {
                 ...Chart.defaults.plugins.tooltip,
                 enabled: true,
@@ -1543,7 +1559,7 @@ Main Set 4x
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: 'nearest', intersect: false },
-                    plugins: { legend: { labels: { color: '#f8fafc', font: { size: 10 } } } }
+                    plugins: { legend: { align: 'start', labels: { color: '#f8fafc', font: { size: 10 } } } }
                 }
             });
         }
@@ -4698,7 +4714,7 @@ async function saveActivityNotesToIntervals() {
                         responsive: true,
                         maintainAspectRatio: false,
                         interaction: { mode: 'index', intersect: false },
-                        plugins: { legend: { display: extraDatasets.length > 0 } },
+                        plugins: { legend: { display: extraDatasets.length > 0, align: 'start' } },
                         scales: {
                             x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
                             y: { reverse: reverseY, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
