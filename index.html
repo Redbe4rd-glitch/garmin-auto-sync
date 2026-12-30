@@ -543,6 +543,11 @@
                         </div>
                     </div>
                 </div>
+
+                <div>
+                    <label for="post-feeling" class="block text-xs font-semibold text-slate-300 mb-1">Känningar efter passet</label>
+                    <textarea id="post-feeling" rows="3" maxlength="1000" placeholder="Beskriv hur kroppen kände sig under eller efter passet..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
             
                 <div class="flex justify-end pt-2">
                     <button onclick="savePostActivityLogToGitHub()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition shadow">
@@ -931,6 +936,7 @@
             if (foundPost) {
                 if (foundPost.postRpe) document.getElementById('post-rpe').value = foundPost.postRpe;
                 if (foundPost.postPain) document.getElementById('post-pain').value = foundPost.postPain;
+                document.getElementById('post-feeling').value = foundPost.postFeeling || '';
                 if (foundPost.postLocations) {
                     const locs = String(foundPost.postLocations).split(',');
                     locs.forEach(l => {
@@ -941,6 +947,7 @@
             } else {
                 document.getElementById('post-rpe').value = '4';
                 document.getElementById('post-pain').value = '0';
+                document.getElementById('post-feeling').value = '';
             }
 
             const splitCard = document.getElementById('splitSummariesCard');
@@ -1161,6 +1168,7 @@
             const activityId = `${act.date}_${act.type}`;
             const postRpe = document.getElementById('post-rpe').value;
             const postPain = document.getElementById('post-pain').value;
+            const postFeeling = document.getElementById('post-feeling').value.trim();
             const selectedLocs = [];
             document.querySelectorAll('.post-loc-cb:checked').forEach(cb => selectedLocs.push(cb.value));
             const postLocations = selectedLocs.join(',');
@@ -1192,6 +1200,7 @@
                         r.postRpe = postRpe;
                         r.postPain = postPain;
                         r.postLocations = postLocations;
+                        r.postFeeling = postFeeling;
                         found = true;
                     }
                 });
@@ -1203,7 +1212,8 @@
                         type: act.type,
                         postRpe: postRpe,
                         postPain: postPain,
-                        postLocations: postLocations
+                        postLocations: postLocations,
+                        postFeeling: postFeeling
                     });
                 }
 
@@ -1913,8 +1923,9 @@
         const rpe = postLog.postRpe ? `RPE:${postLog.postRpe}/5` : 'RPE:-';
         const pain = postLog.postPain ? `Smärta:${postLog.postPain}/10` : 'Smärta:0/10';
         const locs = postLog.postLocations ? `(${postLog.postLocations})` : '';
+        const feeling = postLog.postFeeling ? ` | Känning:${postLog.postFeeling}` : '';
 
-        return `${i+1}. ${a.date} | ${a.type} | ${dist} | ${dur} | ${hr} | GCT:${gct} ${bal} | ${rpe} ${pain} ${locs}`.trim();
+        return `${i+1}. ${a.date} | ${a.type} | ${dist} | ${dur} | ${hr} | GCT:${gct} ${bal} | ${rpe} ${pain} ${locs}${feeling}`.trim();
     }).join('\n');
 
     // 2. Sammanställ hela prompten till Coach Genie
