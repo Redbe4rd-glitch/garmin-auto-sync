@@ -90,8 +90,23 @@
             align-items: stretch;
         }
         .detail-block-page {
-            flex: 0 0 calc(100% - 0.5rem);
+            flex: 0 0 100%;
+            min-width: 100%;
             scroll-snap-align: start;
+        }
+        .detail-coach-button {
+            width: 44px;
+            height: 44px;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .detail-coach-button span {
+            display: none;
+        }
+        .detail-table-mobile .split-table,
+        .detail-table-mobile table {
+            width: 100%;
         }
         @media (max-width: 640px) {
             .detail-header-main {
@@ -102,6 +117,55 @@
             }
             .detail-header-nav {
                 width: 100%;
+            }
+            .detail-coach-button {
+                margin-left: auto;
+            }
+            .detail-table-mobile table,
+            .detail-table-mobile tbody,
+            .detail-table-mobile tr,
+            .detail-table-mobile td {
+                display: block;
+                width: 100%;
+            }
+            .detail-table-mobile thead {
+                display: none;
+            }
+            .detail-table-mobile tbody {
+                display: grid;
+                gap: 0.75rem;
+            }
+            .detail-table-mobile tr {
+                background: rgba(15, 23, 42, 0.72);
+                border: 1px solid rgba(51, 65, 85, 0.9);
+                border-radius: 0.75rem;
+                overflow: hidden;
+            }
+            .detail-table-mobile tr[role="row"] {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .detail-table-mobile td {
+                min-height: 68px;
+                padding: 0.65rem 0.55rem;
+                border: 0;
+                border-right: 1px solid rgba(51, 65, 85, 0.55);
+                border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+                text-align: left;
+                white-space: nowrap;
+            }
+            .detail-table-mobile td:nth-child(3n) {
+                border-right: 0;
+            }
+            .detail-table-mobile td::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 0.35rem;
+                color: #94a3b8;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.625rem;
+                line-height: 1;
+                text-transform: uppercase;
             }
         }
         .drag-over-highlight {
@@ -638,7 +702,7 @@ Main Set 4x
                         <div id="detailLoadingBadge" class="text-[11px] text-amber-400 flex items-center gap-1.5">
                             <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Hämtar...
                         </div>
-                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="detail-coach-button px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition whitespace-nowrap">
+                        <button type="button" onclick="openActivityCoachGeniePrompt()" class="detail-coach-button bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-xl flex items-center gap-1.5 transition" title="Efter-passet-check" aria-label="Efter-passet-check">
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
                             <span>Efter-passet-check</span>
                         </button>
@@ -789,7 +853,7 @@ Main Set 4x
                 </div>
             </div>
 
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3 detail-table-mobile">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="milestone" class="w-4 h-4 text-indigo-400"></i> Värden per Kilometer (1 km-splits)
                 </h3>
@@ -812,7 +876,7 @@ Main Set 4x
                 </div>
             </div>
 
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-3 detail-table-mobile">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i> Alla Splits / Intervaller (Klockans varv & intervallblock)
                 </h3>
@@ -4810,13 +4874,13 @@ async function saveActivityNotesToIntervals() {
             }
 
             tbody.innerHTML = splits.map(s => `
-                <tr class="border-b border-slate-800 hover:bg-slate-800/40">
-                    <td class="p-2.5 font-bold text-white">${s.km}</td>
-                    <td class="p-2.5 text-sky-400">${s.pace}</td>
-                    <td class="p-2.5 text-rose-400">${s.hr}</td>
-                    <td class="p-2.5 text-slate-300">${s.cad}</td>
-                    <td class="p-2.5 ${s.gctClass}">${s.gctText}</td>
-                    <td class="p-2.5 ${s.balColor}">${s.balText}</td>
+                <tr role="row" class="border-b border-slate-800 hover:bg-slate-800/40">
+                    <td data-label="KM" class="p-2.5 font-bold text-white">${s.km}</td>
+                    <td data-label="Tempo" class="p-2.5 text-sky-400">${s.pace}</td>
+                    <td data-label="Puls" class="p-2.5 text-rose-400">${s.hr}</td>
+                    <td data-label="Kadens" class="p-2.5 text-slate-300">${s.cad}</td>
+                    <td data-label="GCT" class="p-2.5 ${s.gctClass}">${s.gctText}</td>
+                    <td data-label="GCT-balans" class="p-2.5 ${s.balColor}">${s.balText}</td>
                 </tr>
             `).join('');
         }
@@ -4853,16 +4917,16 @@ async function saveActivityNotesToIntervals() {
                 const balInfo = formatBalancePair(balRaw);
 
                 return `
-                    <tr class="border-b border-slate-800 hover:bg-slate-800/40">
-                        <td class="p-2.5 font-bold">${typeBadge}</td>
-                        <td class="p-2.5 text-white">${dist}</td>
-                        <td class="p-2.5 text-slate-300">${time}</td>
-                        <td class="p-2.5 text-sky-400 font-semibold">${pace}</td>
-                        <td class="p-2.5 text-rose-400">${avgHr}</td>
-                        <td class="p-2.5 text-slate-400">${maxHr}</td>
-                        <td class="p-2.5 text-slate-300">${cad}</td>
-                        <td class="p-2.5 ${gctClass}">${gctText}</td>
-                        <td class="p-2.5 ${balInfo.color}">${balInfo.text}</td>
+                    <tr role="row" class="border-b border-slate-800 hover:bg-slate-800/40">
+                        <td data-label="Typ" class="p-2.5 font-bold">${typeBadge}</td>
+                        <td data-label="Distans" class="p-2.5 text-white">${dist}</td>
+                        <td data-label="Tid" class="p-2.5 text-slate-300">${time}</td>
+                        <td data-label="Tempo" class="p-2.5 text-sky-400 font-semibold">${pace}</td>
+                        <td data-label="Snittpuls" class="p-2.5 text-rose-400">${avgHr}</td>
+                        <td data-label="Maxpuls" class="p-2.5 text-slate-400">${maxHr}</td>
+                        <td data-label="Kadens" class="p-2.5 text-slate-300">${cad}</td>
+                        <td data-label="GCT" class="p-2.5 ${gctClass}">${gctText}</td>
+                        <td data-label="GCT-balans" class="p-2.5 ${balInfo.color}">${balInfo.text}</td>
                     </tr>
                 `;
             }).join('');
