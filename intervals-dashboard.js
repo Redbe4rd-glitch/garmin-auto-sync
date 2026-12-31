@@ -1064,22 +1064,33 @@ async function updateFormCurveForecast() {
                 } else {
                     const simWeekNum = getISOWeekNumber(simDate);
                     const simWeekOffset = d > 7 ? 1 : 0;
-                    const fallback = getSmartDaySuggestion(
-                        dayOfWeekIdx,
-                        analysis,
-                        maxPain,
-                        !isRed && maxPain <= 1,
-                        isRed,
-                        simWeekNum,
-                        simWeekOffset,
-                        appState.scheduleVariationSeed || 0,
-                        simUsedTitles
-                    );
+                    let fallback = null;
+                    if (typeof getSmartDaySuggestion === 'function') {
+                        try {
+                            fallback = getSmartDaySuggestion(
+                                dayOfWeekIdx,
+                                analysis,
+                                maxPain,
+                                !isRed && maxPain <= 1,
+                                isRed,
+                                simWeekNum,
+                                simWeekOffset,
+                                appState.scheduleVariationSeed || 0,
+                                simUsedTitles
+                            );
+                        } catch (forecastError) {
+                            console.warn('Kunde inte skapa dagsförslag för prognos:', forecastError);
+                        }
+                    }
                     if (fallback && fallback.title) {
                         simUsedTitles.add(fallback.title.toLowerCase().trim());
                         if (fallback.workoutId) simUsedTitles.add(fallback.workoutId);
+                        plannedLoad = estimateWorkoutLoad(fallback.title, fallback.desc, null);
+                    } else {
+                        if (isRed) plannedLoad = 15;
+                        else if (dayOfWeekIdx === 2 || dayOfWeekIdx === 5) plannedLoad = 45;
+                        else plannedLoad = 25;
                     }
-                    plannedLoad = estimateWorkoutLoad(fallback.title, fallback.desc, null);
                 }
         
                 if (isRed && d <= 3) {
