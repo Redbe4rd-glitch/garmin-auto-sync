@@ -1,0 +1,8 @@
+{
+  "name": "garmin-auto-sync",
+  "private": true,
+  "scripts": {
+    "validate": "python3 scripts/validate.py",
+    "serve": "python3 -m http.server 4173"
+  }
+}
