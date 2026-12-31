@@ -903,8 +903,38 @@ async function updateFormCurveForecast() {
             const badge = document.getElementById('formForecastBadge');
             if (!canvas) return;
         
-            const history = [...(appState.wellnessHistory || [])].sort((a, b) => a.id.localeCompare(b.id));
-            if (!history.length) return;
+            let history = [...(appState.wellnessHistory || [])].sort((a, b) => a.id.localeCompare(b.id));
+
+            if (!history.length) {
+                const today = new Date();
+                const activityLoads = new Map();
+                (appState.activities || []).forEach(act => {
+                    const date = String(act.start_date_local || '').slice(0, 10);
+                    if (!date) return;
+                    activityLoads.set(date, (activityLoads.get(date) || 0) + estimateWorkoutLoad(
+                        act.name,
+                        act.description,
+                        act.icu_training_load
+                    ));
+                });
+
+                history = [];
+                let fallbackCtl = 20;
+                let fallbackAtl = 20;
+                for (let d = 27; d >= 0; d--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - d);
+                    const dateStr = toLocalDateString(date);
+                    const load = activityLoads.get(dateStr) || 0;
+                    fallbackCtl = fallbackCtl + (load - fallbackCtl) / 42;
+                    fallbackAtl = fallbackAtl + (load - fallbackAtl) / 7;
+                    history.push({
+                        id: dateStr,
+                        ctl: Math.round(fallbackCtl * 10) / 10,
+                        atl: Math.round(fallbackAtl * 10) / 10
+                    });
+                }
+            }
         
             const labels = [];
             const histCtl = [];
