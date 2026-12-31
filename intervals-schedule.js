@@ -834,7 +834,8 @@ async function scheduleSingleItem(index) {
                         name: part.title,
                         sportType: finalSport,
                         description: getWorkoutText(libWorkout) || part.desc,
-                        workoutId: part.workoutId || null
+                        workoutId: part.workoutId || null,
+                        externalId: `garminhub-${item.dateStr}-${part.workoutId || encodeURIComponent(part.title)}`
                     });
 
                     const res = await fetch(`https://intervals.icu/api/v1/athlete/${athleteId}/events`, {
@@ -1028,7 +1029,8 @@ async function sendWholeScheduleToIntervals() {
                         name: part.title,
                         sportType: finalSport,
                         description: getWorkoutText(libWorkout) || part.desc,
-                        workoutId: part.workoutId || null
+                        workoutId: part.workoutId || null,
+                        externalId: `garminhub-${item.dateStr}-${part.workoutId || encodeURIComponent(part.title)}`
                     });
             
                     try {

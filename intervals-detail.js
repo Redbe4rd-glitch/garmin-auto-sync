@@ -799,13 +799,13 @@ function renderIntervalsTable(intervals, act, streams) {
 function extractNativeIcuCompliance(act) {
             if (!act || typeof act !== 'object') return null;
         
-            // Vanliga compliance-/matchningsfält som kan finnas på en aktivitet från Intervals.icu
             const candidateNums = [
                 act.compliance,
                 act.icu_compliance,
                 act.workout_compliance,
                 act.compliance_pct,
-                act.match_pct
+                act.match_pct,
+                act.icu_workout_compliance
             ];
         
             for (const val of candidateNums) {
@@ -843,12 +843,30 @@ async function fetchPlannedEventForActivity(act) {
                 const events = await res.json();
                 if (!Array.isArray(events)) return null;
         
-                // Om aktiviteten redan har ett ihopparat event-ID i Intervals.icu, använd det direkt
                 const pairedId = act?.paired_event_id ?? act?.planned_event_id ?? act?.event_id;
                 if (pairedId != null) {
                     const directMatch = events.find(ev => String(ev?.id) === String(pairedId));
                     if (directMatch) return directMatch;
                 }
+
+                    const expectedExternalIds = [
+                        act?.external_id,
+                        act?.paired_external_id,
+                        act?.planned_external_id
+                    ].filter(Boolean).map(String);
+                    if (expectedExternalIds.length) {
+                        const externalMatch = events.find(ev =>
+                            expectedExternalIds.includes(String(ev?.external_id || '')) ||
+                            expectedExternalIds.includes(String(ev?.uid || ''))
+                        );
+                        if (externalMatch) return externalMatch;
+                    }
+
+                    const workoutId = act?.workout_id ?? act?.icu_workout_id;
+                    if (workoutId != null) {
+                        const workoutMatch = events.find(ev => String(ev?.workout_id || '') === String(workoutId));
+                        if (workoutMatch) return workoutMatch;
+                    }
         
                 const candidates = events.filter(ev => {
                     const cat = String(ev?.category || '').toUpperCase();
@@ -878,7 +896,8 @@ async function fetchPlannedEventForActivity(act) {
 function extractPlannedMetrics(ev) {
             if (!ev) return { plannedMinutes: 0, plannedLoad: 0, sourceLabel: '' };
             const doc = ev.workout_doc || {};
-            let sec = Number(doc.duration || ev.moving_time || ev.elapsed_time || 0);
+            let sec = Number(doc.duration || ev.duration || ev.moving_time || ev.elapsed_time || 0);
+            if (sec > 0 && sec < 1000 && ev.duration == null) sec = sec;
             if (!sec && typeof ev.description === 'string') {
                 const matches = [...ev.description.matchAll(/(\d+)\s*m\b/gi)];
                 sec = matches.reduce((sum, m) => sum + parseInt(m[1], 10) * 60, 0);
@@ -933,12 +952,13 @@ async function renderPlanVsOutcome(act) {
                     complianceColor = 'text-rose-400';
                 }
             } else if (plannedMinutes > 0 || plannedLoad > 0) {
-                let score = 100;
                 const notes = [];
-        
+                let durationScore = 100;
+                let loadScore = 100;
+
                 if (plannedMinutes > 0 && actualDuration > 0) {
                     const durDiffPct = Math.abs(actualDuration - plannedMinutes) / plannedMinutes;
-                    score -= Math.min(45, durDiffPct * 100);
+                    durationScore = Math.max(0, 100 - durDiffPct * 100);
                     if (durDiffPct > 0.25) {
                         notes.push(actualDuration > plannedMinutes ? 'Längre än bokat' : 'Kortare än bokat');
                     }
@@ -946,17 +966,29 @@ async function renderPlanVsOutcome(act) {
         
                 if (plannedLoad > 0 && actualLoad > 0) {
                     const loadDiffPct = Math.abs(actualLoad - plannedLoad) / plannedLoad;
-                    score -= Math.min(45, loadDiffPct * 100);
+                    loadScore = Math.max(0, 100 - loadDiffPct * 100);
                     if (loadDiffPct > 0.25) {
                         notes.push(actualLoad > plannedLoad ? 'Högre belastning än bokat' : 'Lägre belastning än bokat');
                     }
                 }
+
+                let score;
+                if (plannedMinutes > 0 && plannedLoad > 0) {
+                    score = Math.round(durationScore * 0.6 + loadScore * 0.4);
+                    sourceTag = 'Egen estimering: tid 60 % + belastning 40 %';
+                } else if (plannedMinutes > 0) {
+                    score = Math.round(durationScore);
+                    sourceTag = 'Egen estimering: tid';
+                } else {
+                    score = Math.round(loadScore);
+                    sourceTag = 'Egen estimering: belastning';
+                }
         
                 if (name.includes('fatmax') && avgHr > 125) {
-                    score -= 15;
+                    score = Math.max(0, score - 10);
                     notes.push('För hög puls för FatMax');
                 } else if ((name.includes('tröskel') || name.includes('tusingar') || name.includes('norska')) && avgHr > 0 && avgHr < 130) {
-                    score -= 15;
+                    score = Math.max(0, score - 10);
                     notes.push('Lägre puls än tröskelmål');
                 }
         

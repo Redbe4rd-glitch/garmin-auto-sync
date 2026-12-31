@@ -95,7 +95,7 @@ if (window.Chart) {
 
         // Intervals.icu kopierar INTE strukturen från workout_id när ett event skapas,
         // därför skickas passtexten alltid med som description (annars blir passet tomt).
-        function buildEventPayload({ dateStr, name, sportType, description, workoutId = null, category = 'WORKOUT' }) {
+        function buildEventPayload({ dateStr, name, sportType, description, workoutId = null, category = 'WORKOUT', externalId = null }) {
             let desc = normalizeWorkoutSyntax(description || '');
             if (/^Ingen (beskrivning|passstruktur)/i.test(desc) || desc === '[object Object]') desc = '';
             const payload = {
@@ -105,6 +105,8 @@ if (window.Chart) {
                 name: name
             };
             if (workoutId) payload.workout_id = workoutId;
+            if (externalId) payload.external_id = externalId;
+            if (externalId) payload.uid = externalId;
             if (desc) payload.description = desc;
             return payload;
         }

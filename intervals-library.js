@@ -402,7 +402,8 @@ async function scheduleIntervalsWorkout(workoutId, encodedName, sportType = 'Run
                 name: workoutName,
                 sportType: resolvedSport,
                 description: getWorkoutText(libWorkout),
-                workoutId: workoutId
+                workoutId: workoutId,
+                externalId: `garminhub-${targetDate}-${workoutId}`
             });
 
             try {
@@ -448,7 +449,8 @@ async function scheduleIntervalsWorkoutWithCategory(workoutId, encodedName, cate
                 sportType: resolvedSport,
                 description: getWorkoutText(libWorkout),
                 workoutId: workoutId,
-                category: category
+                category: category,
+                externalId: `garminhub-${targetDate}-${workoutId}`
             });
 
             try {
