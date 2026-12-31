@@ -126,7 +126,9 @@ function navigateActivityDetail(direction) {
             }
         }
 
-function renderActivityOverviewAndBlocks(act, streamStats = {}
+function renderActivityOverviewAndBlocks(act, streamStats = {}) {
+
+}
 
 function populateActivityNotesEditor(act) {
     const textarea = document.getElementById('activityNotesTextarea');
@@ -900,7 +902,26 @@ async function renderPlanVsOutcome(act) {
             `;
         }
 
-function buildActivityCoachGeniePrompt(act, streamStats = {}
+function buildActivityCoachGeniePrompt(act, streamStats = {}) {
+            if (!act) return 'Ingen passdata tillgänglig.';
+            const dateStr = String(act.start_date_local || '').slice(0, 16).replace('T', ' ');
+            const distKm = act.distance ? (act.distance / 1000).toFixed(2) : '0';
+            const duration = typeof formatDuration === 'function' ? formatDuration(act.moving_time) : '-';
+            const pace = typeof formatPace === 'function' ? formatPace(act.average_speed) : '-';
+            const heartRate = act.average_heartrate ? `${Math.round(act.average_heartrate)} bpm` : '-';
+            const questionInput = document.getElementById('coachGenieQuestionInput');
+            const question = (questionInput?.value || '').trim();
+            return [
+                'Analysera följande pass från Intervals.icu:',
+                `- Datum: ${dateStr}`,
+                `- Namn: ${act.name || 'Träningspass'}`,
+                `- Distans: ${distKm} km`,
+                `- Tid: ${duration}`,
+                `- Tempo: ${pace}`,
+                `- Puls: ${heartRate}`,
+                question ? `- Min fråga: ${question}` : '- Ingen specifik fråga angiven.'
+            ].join('\n');
+        }
 
 function openActivityCoachGeniePrompt() {
             const actId = appState.currentDetailActivityId;

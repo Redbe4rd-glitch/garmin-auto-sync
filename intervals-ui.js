@@ -89,7 +89,3 @@ function navigateToAdjacentTab(direction) {
             }
         }
 
-document.addEventListener('DOMContentLoaded', () => {
-                bmObs.observe(document.body, { childList: true, subtree: true });
-                hydrateMuscleCharts(document);
-            });

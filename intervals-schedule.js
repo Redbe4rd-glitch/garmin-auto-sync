@@ -533,17 +533,29 @@ async function applyCoachGenieSchedule() {
             await generateAiWeeklySchedule();
         }
 
-function getSmartDaySuggestion(dayIndex, analysis, maxPain, canTestRun, isRedLight, weekNum, weekOffset, seed, usedTitles, weekState = {}
+function getSmartDaySuggestion(dayIndex, analysis, maxPain, canTestRun, isRedLight, weekNum, weekOffset, seed, usedTitles, weekState = {}) {
 
-function classifyWorkoutIntensity(workoutOrCard = {}
+}
 
-function isStrengthOrRehabCard(card = {}
+function classifyWorkoutIntensity(workoutOrCard = {}) {
 
-function buildWeeklyCoachPlanContext(analysis = {}
+}
 
-function scoreLibraryCandidate(workout, dayContext = {}
+function isStrengthOrRehabCard(card = {}) {
 
-function selectScoredLibraryWorkout(dayContext = {}
+}
+
+function buildWeeklyCoachPlanContext(analysis = {}, maxPain = 0, isRedLight = false) {
+
+}
+
+function scoreLibraryCandidate(workout, dayContext = {}, planContext = {}) {
+
+}
+
+function selectScoredLibraryWorkout(dayContext = {}, planContext = {}, fallbackFilter = null) {
+
+}
 
 function renderWeeklyCoachAdviceBanner(planContext) {
     if (!planContext) return '';
