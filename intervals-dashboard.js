@@ -957,6 +957,31 @@ async function updateFormCurveForecast() {
                 histAtl.push(Math.round(atl * 10) / 10);
                 histTsb.push(Math.round(tsb * 10) / 10);
             });
+
+            if (typeof Chart !== 'undefined') {
+                if (formForecastChartInstance) formForecastChartInstance.destroy();
+                formForecastChartInstance = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Fitness (CTL)', data: histCtl, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.08)', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: true },
+                            { label: 'Fatigue (ATL)', data: histAtl, borderColor: '#fb7185', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+                            { label: 'Form (TSB)', data: histTsb, borderColor: '#34d399', borderWidth: 2.5, pointRadius: 0, tension: 0.25 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { align: 'start' } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 12 }, grid: { color: 'rgba(51, 65, 85, 0.3)' } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.5)' } }
+                        }
+                    }
+                });
+            }
         
             const apiKey = appState.apiKey || localStorage.getItem('icu_api_key');
             const athleteId = appState.athleteId || localStorage.getItem('icu_athlete_id');

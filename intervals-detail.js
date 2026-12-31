@@ -127,7 +127,109 @@ function navigateActivityDetail(direction) {
         }
 
 function renderActivityOverviewAndBlocks(act, streamStats = {}) {
+    const date = String(act.start_date_local || '').slice(0, 16).replace('T', ' ');
+    const detailDate = document.getElementById('detailDate');
+    if (detailDate) detailDate.textContent = date;
 
+    const cat = classifyActivity(act);
+    const typeBadge = document.getElementById('detailTypeBadge');
+    if (typeBadge) {
+        typeBadge.textContent = act.type ? `${cat.label} (${act.type})` : cat.label;
+        typeBadge.className = `px-2 py-0.5 text-[10px] font-semibold rounded-full ${cat.badgeClass}`;
+    }
+
+    const detailTitle = document.getElementById('detailTitle');
+    const fullTitle = act.name || 'Träningspass';
+    if (detailTitle) {
+        detailTitle.textContent = fullTitle;
+        detailTitle.title = fullTitle;
+    }
+
+    const targets = getWorkoutTargets(act);
+    const dynamicHint = document.getElementById('dynamicTargetsHint');
+    if (dynamicHint) {
+        dynamicHint.textContent = targets.maxGct > 0
+            ? `Mål (${targets.label}): Kadens ≥ ${targets.minCadence} spm | GCT ≤ ${targets.maxGct} ms`
+            : `Aktivitetstyp: ${cat.label}`;
+    }
+
+    const categoryBadge = document.getElementById('detailWorkoutCategoryBadge');
+    if (categoryBadge) categoryBadge.textContent = targets.label;
+
+    const distStr = act.distance ? `${(act.distance / 1000).toFixed(2)} km` : '0 km';
+    const durStr = typeof formatDuration === 'function' ? formatDuration(act.moving_time) : '-';
+    const paceStr = typeof formatPace === 'function' ? formatPace(act.average_speed) : '-';
+    const hrStr = act.average_heartrate ? `${Math.round(act.average_heartrate)} bpm (max ${act.max_heartrate || '-'})` : 'ingen pulsdata';
+    const loadStr = act.icu_training_load ? `Träningsbelastning: ${Math.round(act.icu_training_load)}` : '';
+    const cleanDescription = typeof stripActivityFeelingMarker === 'function' ? stripActivityFeelingMarker(act.description || '') : (act.description || '');
+    const descNote = cleanDescription ? `<br><span class="text-slate-400 italic mt-1 block">"${cleanDescription}"</span>` : '';
+    const summary = document.getElementById('detailSummaryBox');
+    if (summary) {
+        summary.innerHTML = `
+            Ett pass på <strong>${distStr}</strong> under <strong>${durStr}</strong> med ett snittempo på <strong>${paceStr}</strong> och en medelpuls på <strong>${hrStr}</strong>. ${loadStr}
+            ${descNote}
+        `;
+    }
+
+    const cadenceVal = act.average_cadence ? Math.round(act.average_cadence * 2) : 0;
+    const cadenceColor = targets.minCadence > 0 && cadenceVal > 0
+        ? (cadenceVal >= targets.minCadence ? 'text-emerald-400' : 'text-rose-400')
+        : 'text-white';
+    const gctVal = act.avg_stance_time || act.stance_time || streamStats.avgGct || 0;
+    const gctColor = gctVal > 0 ? getGctColorClass(gctVal, targets.maxGct) : 'text-slate-400';
+    const balVal = act.avg_stance_time_balance || act.stance_time_balance || streamStats.avgBal || 0;
+    const balInfo = typeof formatBalancePair === 'function' ? formatBalancePair(balVal) : { text: '-', color: 'text-white' };
+
+    let stepLenVal = act.avg_step_length || act.step_length || streamStats.avgStepLen || 0;
+    if (!stepLenVal && act.average_speed > 0 && cadenceVal > 0) {
+        stepLenVal = act.average_speed / (cadenceVal / 60);
+    }
+
+    const block1Config = [
+        { label: 'Distans', icon: 'footprints', color: 'emerald', value: act.distance ? (act.distance / 1000).toFixed(2) + ' km' : '-' },
+        { label: 'Medelpuls', icon: 'heart', color: 'rose', value: act.average_heartrate ? Math.round(act.average_heartrate) + ' bpm' : '-' },
+        { label: 'Snittempo', icon: 'gauge', color: 'sky', value: typeof formatPace === 'function' ? formatPace(act.average_speed) : '-' },
+        { label: 'Maxtempo', icon: 'zap', color: 'amber', value: typeof formatPace === 'function' ? formatPace(act.max_speed) : '-' },
+        { label: 'Maxpuls', icon: 'activity', color: 'rose', value: act.max_heartrate ? Math.round(act.max_heartrate) + ' bpm' : '-' },
+        { label: 'Snittkadens', icon: 'disc', color: 'indigo', customClass: cadenceColor, value: cadenceVal > 0 ? `${cadenceVal} spm` : '-' },
+        { label: 'Höjdmeter (+)', icon: 'trending-up', color: 'emerald', value: act.total_elevation_gain != null ? Math.round(act.total_elevation_gain) + ' m' : '-' },
+        { label: 'Höjdmeter (-)', icon: 'trending-down', color: 'rose', value: act.total_elevation_loss != null ? Math.round(act.total_elevation_loss) + ' m' : '-' },
+        { label: 'Medelstegslängd', icon: 'maximize-2', color: 'purple', value: stepLenVal > 0 ? (stepLenVal > 3 ? (stepLenVal / 1000).toFixed(2) + ' m' : stepLenVal.toFixed(2) + ' m') : '-' }
+    ];
+
+    const block2Config = [
+        { label: 'Kalorier', icon: 'flame', color: 'amber', value: act.calories ? Math.round(act.calories) + ' kcal' : '-' },
+        { label: 'Training Load', icon: 'bar-chart-3', color: 'indigo', value: act.icu_training_load ? Math.round(act.icu_training_load) : '-' },
+        { label: 'Intensitet (IF)', icon: 'activity', color: 'sky', value: act.icu_intensity ? act.icu_intensity.toFixed(2) : '-' },
+        { label: 'Fatigue (ATL)', icon: 'battery-charging', color: 'rose', value: act.icu_atl ? Math.round(act.icu_atl) : '-' },
+        { label: 'Fitness (CTL)', icon: 'shield', color: 'emerald', value: act.icu_ctl ? Math.round(act.icu_ctl) : '-' },
+        { label: 'Ansträngning (RPE)', icon: 'sliders', color: 'amber', value: act.icu_rpe ? act.icu_rpe + ' / 10' : '-' },
+        { label: 'Känsla', icon: 'smile', color: 'emerald', value: act.feel ? act.feel + ' / 5' : '-' },
+        { label: 'GCT (MS)', icon: 'clock', color: 'amber', customClass: gctColor, value: gctVal > 0 ? Math.round(gctVal) + ' ms' : '-' },
+        { label: 'GCT-Balans (Vä/Hö)', icon: 'scale', color: 'emerald', customClass: balInfo.color, value: balInfo.text }
+    ];
+
+    const renderBlockCards = (config, containerId) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = config.map(item => {
+            const textClass = item.customClass || 'text-white';
+            return `
+                <div class="detail-metric-card bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="p-2.5 bg-${item.color}-500/10 text-${item.color}-400 rounded-xl border border-${item.color}-500/20 shrink-0">
+                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-medium text-slate-400 truncate">${item.label}</p>
+                        <h4 class="text-sm font-bold ${textClass} truncate mt-0.5">${item.value}</h4>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    };
+
+    renderBlockCards(block1Config, 'block1Grid');
+    renderBlockCards(block2Config, 'block2Grid');
 }
 
 function populateActivityNotesEditor(act) {
