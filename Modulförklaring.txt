@@ -1,0 +1,20 @@
+Här är modulöversikten:
+
+intervals.html — Sidans HTML-struktur, vyer, formulär, modaler och tabeller.
+intervals.css — All styling, dark theme, mobilkort, tabeller och responsivt beteende.
+intervals-core.js — Gemensam appstate, API-cache, Chart.js-instanser och central händelsehantering.
+intervals-api.js — Inloggningsuppgifter, cacheade GET-anrop samt gemensamma API-anrop till Intervals.icu.
+intervals-utils.js — Datum, veckor, tempo, tid, GCT-balans, träningsmål och GCT-färg.
+intervals-dashboard.js — Dashboard, KPI, wellness, träningshistorik, ACWR, formkurva, diagram och beredskapsanalys.
+intervals-detail.js — Passdetaljer, Block 1/2, strömmar, diagram, kilometer-/splittabeller, plan vs utfall och känning per pass.
+intervals-schedule.js — Veckoschema, drag-and-drop, bokning, datumbyten, swap-modalen och veckoplanering.
+intervals-library.js — Passbibliotek, filtrering, kategorier, redigering, kopiering, borttagning och schemaläggning.
+intervals-coach.js — Coach Genie-prompts, kopiering och öppning av promptmodal.
+intervals-ui.js — Vyväxling, inställningar, API-inloggning och navigering mellan vyer.
+intervals.js — Gemensamma affärslogik-, aktivitetsklassificerings-, passsplit-, muskelmap- och hjälpfunktioner som ännu inte flyttats till en egen modul.
+Övriga filer:
+
+intervals.css — Gemensamma stilar.
+package.json — Lokala kommandon för server och validering.
+scripts/validate.py — Kontrollerar HTML-ID:n, lokal resurslänkar, inline-handlers och JS-struktur.
+Modulerna laddas i ordning från core, API, utilities, funktionella vyer och slutligen huvudfilen i intervals.html.
