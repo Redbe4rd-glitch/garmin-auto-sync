@@ -106,3 +106,11 @@ document.addEventListener('click', (event) => {
         globalThis[actionName](...args);
     }
 });
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(error => {
+            console.warn('Kunde inte registrera PWA service worker:', error);
+        });
+    });
+}
